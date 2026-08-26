@@ -1,0 +1,116 @@
+# ==========================================
+# Python / Backend
+# ==========================================
+
+# Python cache
+__pycache__/
+*.py[cod]
+*$py.class
+
+# Virtual environments
+venv/
+.venv/
+env/
+ENV/
+backend/venv/
+backend/.venv/
+
+# Python packaging
+*.egg
+*.egg-info/
+dist/
+build/
+.eggs/
+
+# Testing / coverage
+.pytest_cache/
+.coverage
+.coverage.*
+htmlcov/
+.tox/
+.nox/
+
+# Jupyter
+.ipynb_checkpoints/
+
+# Environment variables
+.env
+.env.*
+!.env.example
+
+
+# ==========================================
+# Next.js / Frontend
+# ==========================================
+
+# Dependencies
+node_modules/
+**/node_modules/
+
+# Next.js build output
+.next/
+**/.next/
+
+# Production build
+out/
+
+# Vercel
+.vercel/
+
+# TypeScript
+*.tsbuildinfo
+
+# ESLint
+.eslintcache
+
+
+# ==========================================
+# Environment / Secrets
+# ==========================================
+
+.env
+.env.local
+.env.development.local
+.env.test.local
+.env.production.local
+
+
+# ==========================================
+# Generated / Temporary Files
+# ==========================================
+
+*.log
+*.tmp
+*.temp
+
+# Python generated files
+*.pyc
+*.pyo
+
+# OS generated files
+.DS_Store
+Thumbs.db
+desktop.ini
+
+
+# ==========================================
+# IDE / Editor
+# ==========================================
+
+.vscode/
+.idea/
+
+# VS Code local history
+.history/
+
+
+# ==========================================
+# Project-specific generated files
+# ==========================================
+
+# Backend Python cache
+backend/__pycache__/
+
+# Next.js generated files
+monsoon-app/.next/
+monsoon-app/node_modules/
