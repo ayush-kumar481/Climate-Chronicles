@@ -8,7 +8,6 @@ import NewsGrid from '../components/NewsGrid'
 import { motion } from 'framer-motion'
 import cloudHomeimage from './images/lightbluesky.jpg'
 import { useState, useEffect } from 'react'
-import { Button } from '@/components/ui/button'
 import monsoon from './images/mm.jpg'
 import climate from './images/cm.jpg'
 const topics = [

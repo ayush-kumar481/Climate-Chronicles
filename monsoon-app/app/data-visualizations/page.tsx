@@ -211,12 +211,10 @@ export default function DataVisualizations() {
   const [month, setMonth] = useState("");
   const [year, setYear] = useState("");
   const [dateRange, setDateRange] = useState('This Month')
-  const [region, setRegion] = useState('All')
+  const [region] = useState('All')
   const [allUrls, setAllUrls] = useState<PlotUrlsState[]>([]);
-  const [attribute, setAttribute] = useState('Rainfall')
-  const [selectedMedium, setSelectedMedium] = useState('anomaly')
   const [selectedPlot, setSelectedPlot] = useState('ONI_Plots')
-  const [sstPlotData, setSstPlotData] = useState(null);
+  const [sstPlotData] = useState(null);
   const [isDownloading, setIsDownloading] = useState(false);
 
 

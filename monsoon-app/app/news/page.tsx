@@ -2,7 +2,6 @@
 
 import { useState } from 'react'
 import Image from 'next/image'
-import Link from 'next/link'
 import { Input } from "@/components/ui/input"
 import { Button } from "@/components/ui/button"
 import { Card } from "@/components/ui/card"
@@ -151,7 +150,7 @@ export default function NewsAndInsights() {
                   Indian Ocean Dipole and Monsoon Variability
                 </h2>
                 <p className="text-gray-600">
-                  Scientists are investigating the Indian Ocean Dipole's influence on monsoon variability, seeking to enhance understanding of seasonal rainfall patterns, improve forecasting accuracy, and support agriculture and water resource planning in affected regions.
+                  Scientists are investigating the Indian Ocean Dipole&apos;s influence on monsoon variability, seeking to enhance understanding of seasonal rainfall patterns, improve forecasting accuracy, and support agriculture and water resource planning in affected regions.
                 </p>
               </div>
             </Card>
