@@ -20,7 +20,7 @@ const Sidebar = () => {
       <ul className="space-y-2">
         <li><Link href="#" className="text-blue-600 hover:underline">Impact of El Niño on Global Temperatures</Link></li>
         <li><Link href="#" className="text-blue-600 hover:underline">Predicting the Next La Niña Event</Link></li>
-        <li><Link href="#" className="text-blue-600 hover:underline">IOD's Influence on Australian Rainfall</Link></li>
+        <li><Link href="#" className="text-blue-600 hover:underline">IOD&apos;s Influence on Australian Rainfall</Link></li>
       </ul>
     </aside>
   )

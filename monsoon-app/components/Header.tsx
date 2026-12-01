@@ -3,9 +3,8 @@
 import { useState } from 'react'
 import Link from 'next/link'
 import Image from 'next/image'
-import { Search, Menu, X, ImportIcon } from 'lucide-react'
+import { Search, Menu, X } from 'lucide-react'
 import { motion, AnimatePresence } from 'framer-motion'
-import imdLogo from '../app/images/imdlogo.png'
 import logo1 from '../app/images/logo1.png'
 import logo2 from '../app/images/logo2.png'
 import logo3 from '../app/images/logo3.jpeg'
@@ -57,13 +56,6 @@ export default function Header() {
           <div className="flex items-center space-x-6">
             {/* Additional Logos */}
             <div className="hidden md:flex items-center space-x-6">
-              {/* <Image
-                src={imdLogo}
-                alt="Logo 1"
-                width={120} // Increased size
-                height={60} // Increased size
-                className="h-14 w-auto" // Adjusted height
-              /> */}
               <Image
                 src={logo2}
                 alt="Logo 2"

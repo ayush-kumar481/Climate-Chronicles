@@ -6,7 +6,7 @@ import { Button } from "@/components/ui/button"
 import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card"
 import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from "@/components/ui/select"
 import { Tabs, TabsContent, TabsList, TabsTrigger } from "@/components/ui/tabs"
-import { CalendarIcon, DownloadIcon, InfoIcon } from 'lucide-react'
+import { DownloadIcon, InfoIcon } from 'lucide-react'
 import { Bar, BarChart, Line, LineChart, Pie, PieChart, ResponsiveContainer, XAxis, YAxis, Tooltip, Legend, Cell } from "recharts"
 import dynamic from 'next/dynamic'
 import { jsPDF } from 'jspdf';
@@ -45,20 +45,6 @@ const weatherData = {
   ],
 }
 
-
-const MapLegend = ({ title, items }) => (
-  <div className="absolute bottom-4 right-4 bg-white p-3 rounded shadow">
-    <h3 className="font-semibold mb-2 text-lg">{title}</h3>
-    <div className="space-y-2">
-      {items.map((item, index) => (
-        <div key={index} className="flex items-center">
-          <div className="w-5 h-5 mr-3" style={{ backgroundColor: item.color }} />
-          <span className="text-base">{item.label}</span>
-        </div>
-      ))}
-    </div>
-  </div>
-)
 
 const MapDisplay = ({ mapType, activeMapType }) => {
   const [loading, setLoading] = useState(false);
@@ -627,7 +613,6 @@ const CompareDisplay = () => {
 
 export function MonsoonMonitor() {
   const [selectedAttribute, setSelectedAttribute] = useState("rainfall");
-  const [selectedDateRange, setSelectedDateRange] = useState("this-week");
   const [selectedChartType, setSelectedChartType] = useState("line");
   const [chartStartYear, setChartStartYear] = useState("1981");
   const [chartEndYear, setChartEndYear] = useState("2020");
@@ -635,35 +620,10 @@ export function MonsoonMonitor() {
   const [plotData, setPlotData] = useState(null);
   const [error, setError] = useState("");
   const [activeMapType, setActiveMapType] = useState("regional");
-  const [selectedMonth, setSelectedMonth] = useState("");
-  const [selectedYear, setSelectedYear] = useState("");
-  const [isGeneratingReport, setIsGeneratingReport] = useState(false);
+  const [, setIsGeneratingReport] = useState(false);
   const [downloadStatus, setDownloadStatus] = useState('idle'); // new state for download status
 
 
-
-  const months = [
-    { value: "January", label: "January" },
-    { value: "February", label: "February" },
-    { value: "March", label: "March" },
-    { value: "April", label: "April" },
-    { value: "May", label: "May" },
-    { value: "June", label: "June" },
-    { value: "July", label: "July" },
-    { value: "August", label: "August" },
-    { value: "September", label: "September" },
-    { value: "October", label: "October" },
-    { value: "November", label: "November" },
-    { value: "December", label: "December" }
-  ];
-
-  const years = [
-    { value: "2020", label: "2020" },
-    { value: "2021", label: "2021" },
-    { value: "2022", label: "2022" },
-    { value: "2023", label: "2023" },
-    { value: "2024", label: "2024" }
-  ];
 
   const yearOptions = Array.from({ length: 2024 - 1980 + 1 }, (_, i) => 1980 + i);
 
@@ -861,7 +821,7 @@ export function MonsoonMonitor() {
           {/* Map Card */}
           <Card className="col-span-2 bg-white shadow-lg relative">
             <CardHeader className="bg-sky-100">
-              <CardTitle className="text-2xl">Monsoon Monitoring: Understanding India's Climate Patterns</CardTitle>
+              <CardTitle className="text-2xl">Monsoon Monitoring: Understanding India&apos;s Climate Patterns</CardTitle>
             </CardHeader>
             <CardContent className="p-6">
               <Tabs value={selectedAttribute} onValueChange={setSelectedAttribute}>
