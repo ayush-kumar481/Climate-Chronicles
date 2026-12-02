@@ -5,10 +5,16 @@ import seaborn as sns
 import plotly.express as px
 from matplotlib import style
 from datetime import datetime
+from pathlib import Path
 import plotly.graph_objects as go
 
-data = pd.read_csv("data/Monthly Oceanic Nino Index (ONI) - Long.csv")
-data2 = pd.read_csv("data/Monthly DMI values from 1950.csv")
+BACKEND_DIR = Path(__file__).resolve().parent
+STATIC_DIR = BACKEND_DIR / "static"
+IMAGES_DIR = BACKEND_DIR / "images"
+STATIC_DIR.mkdir(exist_ok=True)
+IMAGES_DIR.mkdir(exist_ok=True)
+data = pd.read_csv(BACKEND_DIR / "data" / "Monthly Oceanic Nino Index (ONI) - Long.csv")
+data2 = pd.read_csv(BACKEND_DIR / "data" / "Monthly DMI values from 1950.csv")
 # data = data.drop(columns=['PeriodTxt'])
 print(data.columns)
 
@@ -48,9 +54,9 @@ def DMI_vs_ONI_bar_plot(year, month):
         yaxis_title="Index Value",
         legend_title="Index Type"
     )
-    fig.write_html('static/ONIvsDMIbarplot.html')
-    fig.write_image("images/ONIvsDMIbarplot.jpeg")
-    return 'http://127.0.0.1:5000/static/ONIvsDMIbarplot.html'
+    fig.write_html((STATIC_DIR / "ONIvsDMIbarplot.html"))
+    fig.write_image((IMAGES_DIR / "ONIvsDMIbarplot.jpeg"))
+    return '/static/ONIvsDMIbarplot.html'
 
 def ONIvsDMItimeSeries():
     # yearly_means = data2.groupby('Year')['Value'].mean().to_dict()
@@ -59,21 +65,21 @@ def ONIvsDMItimeSeries():
     DMIvalues = data2['Value'].tolist()
     ym = pd.DataFrame({'Months': months, 'ONIValues': ONIvalues, 'DMIValues': DMIvalues})
     # ym = pd.DataFrame(list(yearly_means.items()), columns=["Year", "MeanValue"])
-    fig = px.line(ym, x='Months', 
-                  y=['ONIValues', 'DMIValues'], 
-                  template='presentation', 
+    fig = px.line(ym, x='Months',
+                  y=['ONIValues', 'DMIValues'],
+                  template='presentation',
                   labels={'value': 'Index Value', 'variable': 'Index Type'},  # Add legend and axis labels
                   title='Variation of running 3-month mean of ONI and DMI values over time')
-    # fig = px.line(ym, x='Year', 
-    #               y='MeanValue', 
-    #               template='presentation', 
+    # fig = px.line(ym, x='Year',
+    #               y='MeanValue',
+    #               template='presentation',
     #               title='Variation of DMI values over time')
     fig.update_layout(
         yaxis=dict(range=[-3, 3])
     )
-    fig.write_html('static/ONIvsDMItimeSeries.html')
-    fig.write_image("images/ONIvsDMItimeSeries.jpeg")
-    return 'http://127.0.0.1:5000/static/ONIvsDMItimeSeries.html'
+    fig.write_html((STATIC_DIR / "ONIvsDMItimeSeries.html"))
+    fig.write_image((IMAGES_DIR / "ONIvsDMItimeSeries.jpeg"))
+    return '/static/ONIvsDMItimeSeries.html'
 
 def ONI_vs_DMI_seasonal(year, month):
     #Returns a barplot showing how ONI values have varied for the past 12 months
@@ -133,6 +139,6 @@ def ONI_vs_DMI_seasonal(year, month):
         yaxis_title="Index Value",
         legend_title="Index Type"
     )
-    fig.write_html('static/ONIvsDMI_seasonal_barplot.html')
-    fig.write_image("images/ONIvsDMI_seasonal_barplot.jpeg")
-    return 'http://127.0.0.1:5000/static/ONIvsDMI_seasonal_barplot.html'
+    fig.write_html((STATIC_DIR / "ONIvsDMI_seasonal_barplot.html"))
+    fig.write_image((IMAGES_DIR / "ONIvsDMI_seasonal_barplot.jpeg"))
+    return '/static/ONIvsDMI_seasonal_barplot.html'

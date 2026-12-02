@@ -143,16 +143,10 @@ source venv/bin/activate
 
 ### Install Python Dependencies
 
-If a `requirements.txt` file is available:
+Install the backend dependencies:
 
 ```bash
 pip install -r requirements.txt
-```
-
-If one has not been created yet, install the required packages:
-
-```bash
-pip install flask pandas numpy matplotlib plotly xarray netcdf4 geopandas shapely
 ```
 
 ### Run the Backend
@@ -267,6 +261,31 @@ To start the production server:
 ```bash
 npm start
 ```
+
+## Hosting with Docker
+
+The project includes a Docker Compose setup for the Next.js frontend and Flask
+backend. Install Docker Desktop or Docker Engine with the Compose plugin. The
+NetCDF datasets are stored with Git LFS, so fetch them before building:
+
+```bash
+git lfs install
+git lfs pull
+docker compose up --build
+```
+
+The site will be available at `http://localhost:3000`. For public deployment,
+copy `.env.example` to `.env` and set `NEXT_PUBLIC_API_BASE_URL` to the public
+HTTPS backend URL and `FRONTEND_ORIGINS` to the frontend origin. The API URL is
+embedded into the frontend during its Docker build, so rebuild after changing it:
+
+```bash
+docker compose up --build -d
+```
+
+Run both services on a host with enough memory for the NetCDF analysis. The
+backend loads both datasets at startup, and its container includes the scientific
+libraries and headless Chromium used to generate report PDFs.
 
 ## 🐛 Troubleshooting
 

@@ -1,32 +1,17 @@
-
 "use client"
 
-import { useState, useEffect } from "react"
+import { useState } from "react"
+import type { Figure } from "react-plotly.js"
 import { Button } from "@/components/ui/button"
 import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card"
 import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from "@/components/ui/select"
 import { Tabs, TabsContent, TabsList, TabsTrigger } from "@/components/ui/tabs"
-import { DownloadIcon, InfoIcon } from 'lucide-react'
-import { Bar, BarChart, Line, LineChart, Pie, PieChart, ResponsiveContainer, XAxis, YAxis, Tooltip, Legend, Cell } from "recharts"
-import dynamic from 'next/dynamic'
-import { jsPDF } from 'jspdf';
-import html2canvas from 'html2canvas';
-import { Loader2 } from 'lucide-react';
-
-const LoadingSpinner = () => {
-  return (
-    <div className="absolute inset-0 z-10 backdrop-blur-sm flex flex-col items-center justify-center bg-white/80">
-      <Loader2 className="w-12 h-12 text-sky-600 animate-spin mb-4" />
-      <p className="text-lg text-sky-800 animate-pulse">Generating map...</p>
-      <p className="text-sm text-sky-600 mt-2">This may take a few moments...</p>
-    </div>
-  );
-};
-
-
-const Plot = dynamic(() => import('react-plotly.js'), { ssr: false })
-
-const COLORS = ['#0088FE', '#00C49F', '#FFBB28', '#FF8042'];
+import { DownloadIcon, InfoIcon, Loader2 } from "lucide-react"
+import { jsPDF } from "jspdf"
+import html2canvas from "html2canvas"
+import { apiUrl } from "@/lib/api"
+import { MapDisplay } from "./monsoon-monitor/MapViews"
+import { ChartDisplay, CompareDisplay } from "./monsoon-monitor/ClimateCharts"
 
 const weatherData = {
   rainfall: [
@@ -45,581 +30,15 @@ const weatherData = {
   ],
 }
 
-
-const MapDisplay = ({ mapType, activeMapType }) => {
-  const [loading, setLoading] = useState(false);
-  const [plot, setPlot] = useState(null);
-  const [error, setError] = useState("");
-  const [year, setYear] = useState("2020");
-  const [month, setMonth] = useState("1");
-  const [startYear, setStartYear] = useState("2020");
-  const [startMonth, setStartMonth] = useState("1");
-  const [endYear, setEndYear] = useState("2020");
-  const [endMonth, setEndMonth] = useState("12");
-
-  useEffect(() => {
-    setPlot(null);
-  }, [activeMapType]);
-
-  const yearOptions = Array.from({ length: 2024 - 1980 + 1 }, (_, i) => 1980 + i);
-  const monthOptions = Array.from({ length: 12 }, (_, i) => i + 1);
-
-  const fetchPrecipitationPlot = async () => {
-    setLoading(true);
-    setError("");
-    try {
-      const endpoint = activeMapType === 'regional' ? '/plot_precip' : '/plot_global_precip';
-      const response = await fetch(`http://127.0.0.1:5000${endpoint}`, {
-        method: "POST",
-        headers: {
-          "Content-Type": "application/json",
-        },
-        body: JSON.stringify({
-          year: parseInt(year),
-          month: parseInt(month)
-        }),
-      });
-
-      if (!response.ok) {
-        throw new Error(`Failed to fetch ${activeMapType} precipitation data`);
-      }
-
-      const data = await response.json();
-      setPlot(data);
-    } catch (err) {
-      setError(`Failed to fetch ${activeMapType} precipitation data. Please try again.`);
-      console.error("Error:", err);
-    } finally {
-      setLoading(false);
-    }
-  };
-
-  const fetchSSTPlot = async () => {
-    setLoading(true);
-    setError("");
-    try {
-      const startYearMonth = `${startYear}-${startMonth.padStart(2, "0")}`;
-      const endYearMonth = `${endYear}-${endMonth.padStart(2, "0")}`;
-
-      const response = await fetch("http://127.0.0.1:5000/plot_sst", {
-        method: "POST",
-        headers: {
-          "Content-Type": "application/json",
-        },
-        body: JSON.stringify({
-          start_year_month: startYearMonth,
-          end_year_month: endYearMonth,
-        }),
-      });
-
-      if (!response.ok) {
-        throw new Error("Failed to fetch SST plot");
-      }
-
-      const data = await response.json();
-      setPlot(JSON.parse(data.plot));
-    } catch (err) {
-      setError("Failed to fetch SST data. Please try again.");
-      console.error("Error:", err);
-    } finally {
-      setLoading(false);
-    }
-  };
-
-  if (mapType === "rainfall") {
-    return (
-      <div className="flex flex-col items-center">
-        <div className="mb-4 flex gap-4">
-          <Select value={year} onValueChange={setYear}>
-            <SelectTrigger className="w-[200px]">
-              <SelectValue placeholder="Select Year" />
-            </SelectTrigger>
-            <SelectContent className="max-h-[200px] overflow-y-auto">
-              {yearOptions.map((y) => (
-                <SelectItem key={y} value={y.toString()}>{y}</SelectItem>
-              ))}
-            </SelectContent>
-          </Select>
-
-          <Select value={month} onValueChange={setMonth}>
-            <SelectTrigger className="w-[200px]">
-              <SelectValue placeholder="Select Month" />
-            </SelectTrigger>
-            <SelectContent>
-              {monthOptions.map((m) => (
-                <SelectItem key={m} value={m.toString()}>
-                  {new Date(2000, m - 1).toLocaleString('default', { month: 'long' })}
-                </SelectItem>
-              ))}
-            </SelectContent>
-          </Select>
-
-          <Button
-            onClick={fetchPrecipitationPlot}
-            disabled={loading}
-            className="bg-sky-600 text-white hover:bg-sky-700"
-          >
-            {loading ? "Loading..." : "Generate Plot"}
-          </Button>
-        </div>
-
-        <div className={activeMapType === "regional" ? "w-[700px] h-[700px]" : "w-full h-[500px]"}>
-          <PlotDisplay
-            loading={loading}
-            plot={plot}
-            error={error}
-            type="rainfall"
-            mapType={activeMapType}
-          />
-        </div>
-      </div>
-    );
-  }
-
-  return (
-    <div>
-      <div className="mb-4 grid grid-cols-2 gap-4">
-        <div className="space-y-2">
-          <p className="font-medium">Start Date</p>
-          <div className="flex gap-2">
-            <Select value={startYear} onValueChange={setStartYear}>
-              <SelectTrigger className="w-[200px]">
-                <SelectValue placeholder="Start Year" />
-              </SelectTrigger>
-              <SelectContent className="max-h-[200px] overflow-y-auto">
-                {yearOptions.map((y) => (
-                  <SelectItem key={y} value={y.toString()}>{y}</SelectItem>
-                ))}
-              </SelectContent>
-            </Select>
-
-            <Select value={startMonth} onValueChange={setStartMonth}>
-              <SelectTrigger className="w-[200px]">
-                <SelectValue placeholder="Start Month" />
-              </SelectTrigger>
-              <SelectContent>
-                {monthOptions.map((m) => (
-                  <SelectItem key={m} value={m.toString()}>
-                    {new Date(2000, m - 1).toLocaleString('default', { month: 'long' })}
-                  </SelectItem>
-                ))}
-              </SelectContent>
-            </Select>
-          </div>
-        </div>
-
-        <div className="space-y-2">
-          <p className="font-medium">End Date</p>
-          <div className="flex gap-2">
-            <Select value={endYear} onValueChange={setEndYear}>
-              <SelectTrigger className="w-[200px]">
-                <SelectValue placeholder="End Year" />
-              </SelectTrigger>
-              <SelectContent className="max-h-[200px] overflow-y-auto">
-                {yearOptions.map((y) => (
-                  <SelectItem key={y} value={y.toString()}>{y}</SelectItem>
-                ))}
-              </SelectContent>
-            </Select>
-
-            <Select value={endMonth} onValueChange={setEndMonth}>
-              <SelectTrigger className="w-[200px]">
-                <SelectValue placeholder="End Month" />
-              </SelectTrigger>
-              <SelectContent>
-                {monthOptions.map((m) => (
-                  <SelectItem key={m} value={m.toString()}>
-                    {new Date(2000, m - 1).toLocaleString('default', { month: 'long' })}
-                  </SelectItem>
-                ))}
-              </SelectContent>
-            </Select>
-          </div>
-        </div>
-
-        <Button
-          onClick={fetchSSTPlot}
-          disabled={loading}
-          className="bg-sky-600 text-white hover:bg-sky-700 col-span-2"
-        >
-          {loading ? "Loading..." : "Generate SST Plot"}
-        </Button>
-      </div>
-
-      <PlotDisplay loading={loading} plot={plot} error={error} type="sst" />
-    </div>
-  );
-};
-
-const PlotDisplay = ({ loading, plot, error, type, mapType }) => {
-  const getPlotLayout = () => {
-    const baseLayout = {
-      ...plot?.layout,
-      autosize: true,
-      margin: { l: 50, r: 50, t: 50, b: 50 },
-    };
-
-    // For regional rainfall map, maintain square aspect ratio
-    if (type === "rainfall" && mapType === "regional") {
-      return {
-        ...baseLayout,
-        height: 500,
-        width: 500,
-      };
-    }
-
-    // For global rainfall and other maps, allow stretching
-    return {
-      ...baseLayout,
-      height: 500,
-      width: null, // Let it be responsive horizontally
-    };
-  };
-
-  return (
-    <div id={`${type}-plot`} className={`rounded-lg overflow-hidden relative bg-gray-100 ${type === "rainfall" && mapType === "regional"
-      ? "h-[500px] w-[500px] mx-auto" // Center the regional map
-      : "h-[500px] w-full" // Full width for other maps
-      }`}>
-      {loading ? (
-        <LoadingSpinner
-          text="Generating map..."
-          subText="This may take a few moments..."
-        />
-      ) : error ? (
-        <div className="w-full h-full flex items-center justify-center text-red-500 text-lg">
-          {error}
-        </div>
-      ) : plot ? (
-        <Plot
-          data={plot.data}
-          layout={getPlotLayout()}
-          useResizeHandler={true}
-          style={{ width: '100%', height: '100%' }}
-          config={{ responsive: true }}
-        />
-      ) : (
-        <div className="w-full h-full flex items-center justify-center text-gray-500 text-lg">
-          Select parameters and click Generate Plot
-        </div>
-      )}
-    </div>
-  );
-};
-
-const ChartDisplay = ({ chartType, data, plotData, loading }) => {
-  if (loading) {
-    return (
-      <div className="relative h-[400px] w-full">
-        <LoadingSpinner
-          text="Generating chart..."
-          subText="Processing weather data..."
-        />
-      </div>
-    );
-  }
-
-  if (plotData) {
-    return (
-      <div id="trend-chart" className="aspect-[7/3] rounded-lg overflow-hidden relative">
-        <Plot
-          data={plotData.data}
-          layout={{
-            ...plotData.layout,
-            autosize: true,
-            margin: { l: 50, r: 50, t: 50, b: 50 }
-          }}
-          useResizeHandler={true}
-          style={{ width: '100%', height: '100%' }}
-          config={{ responsive: true }}
-        />
-      </div>
-    )
-  }
-
-  const ChartComponent = chartType === "line" ? LineChart : chartType === "bar" ? BarChart : PieChart;
-
-  return (
-    <ResponsiveContainer width="100%" height={400}>
-      <ChartComponent data={data}>
-        {chartType !== "pie" && (
-          <>
-            <XAxis dataKey={chartType === "bar" ? "name" : "month"} tick={{ fontSize: 14 }} />
-            <YAxis tick={{ fontSize: 14 }} />
-            <Tooltip
-              contentStyle={{ fontSize: 14 }}
-              formatter={(value) => [`${value}`, chartType === "line" ? "Value" : "Impact"]}
-            />
-            <Legend wrapperStyle={{ fontSize: 14 }} />
-          </>
-        )}
-        {chartType === "line" && (
-          <Line
-            type="monotone"
-            dataKey="value"
-            stroke="#0284c7"
-            strokeWidth={2}
-            dot={{ fill: "#0284c7" }}
-            activeDot={{ r: 8 }}
-          />
-        )}
-        {chartType === "bar" && (
-          <Bar
-            dataKey="impact"
-            fill="#0284c7"
-            radius={[4, 4, 0, 0]}
-          />
-        )}
-        {chartType === "pie" && (
-          <Pie
-            data={data}
-            dataKey="value"
-            nameKey="name"
-            cx="50%"
-            cy="50%"
-            outerRadius={150}
-            fill="#0284c7"
-            label={({ name, percent }) => `${name} ${(percent * 100).toFixed(0)}%`}
-            labelLine={false}
-          >
-            {data.map((entry, index) => (
-              <Cell key={`cell-${index}`} fill={COLORS[index % COLORS.length]} />
-            ))}
-          </Pie>
-        )}
-      </ChartComponent>
-    </ResponsiveContainer>
-  );
-};
-
-const CompareDisplay = () => {
-  // State for Rainfall
-  const [rainfallYear, setRainfallYear] = useState("2020");
-  const [rainfallMonth, setRainfallMonth] = useState("1");
-  const [rainfallLoading, setRainfallLoading] = useState(false);
-  const [rainfallPlot, setRainfallPlot] = useState(null);
-  const [rainfallError, setRainfallError] = useState("");
-
-  // State for SST
-  const [sstStartYear, setSSTStartYear] = useState("2020");
-  const [sstStartMonth, setSSTStartMonth] = useState("1");
-  const [sstEndYear, setSSTEndYear] = useState("2020");
-  const [sstEndMonth, setSSTEndMonth] = useState("12");
-  const [sstLoading, setSSTLoading] = useState(false);
-  const [sstPlot, setSSTPlot] = useState(null);
-  const [sstError, setSSTError] = useState("");
-
-  const yearOptions = Array.from({ length: 2024 - 1980 + 1 }, (_, i) => 1980 + i);
-  const monthOptions = Array.from({ length: 12 }, (_, i) => i + 1);
-
-  const fetchRainfallPlot = async () => {
-    setRainfallLoading(true);
-    setRainfallError("");
-    try {
-      const response = await fetch("http://127.0.0.1:5000/plot_precip", {
-        method: "POST",
-        headers: {
-          "Content-Type": "application/json",
-        },
-        body: JSON.stringify({
-          year: parseInt(rainfallYear),
-          month: parseInt(rainfallMonth)
-        }),
-      });
-
-      if (!response.ok) {
-        throw new Error("Failed to fetch rainfall data");
-      }
-
-      const data = await response.json();
-      setRainfallPlot(data);
-    } catch (err) {
-      setRainfallError("Failed to fetch rainfall data. Please try again.");
-      console.error("Error:", err);
-    } finally {
-      setRainfallLoading(false);
-    }
-  };
-
-  const fetchSSTPlot = async () => {
-    setSSTLoading(true);
-    setSSTError("");
-    try {
-      const startYearMonth = `${sstStartYear}-${sstStartMonth.padStart(2, "0")}`;
-      const endYearMonth = `${sstEndYear}-${sstEndMonth.padStart(2, "0")}`;
-
-      const response = await fetch("http://127.0.0.1:5000/plot_sst", {
-        method: "POST",
-        headers: {
-          "Content-Type": "application/json",
-        },
-        body: JSON.stringify({
-          start_year_month: startYearMonth,
-          end_year_month: endYearMonth,
-        }),
-      });
-
-      if (!response.ok) {
-        throw new Error("Failed to fetch SST plot");
-      }
-
-      const data = await response.json();
-      setSSTPlot(JSON.parse(data.plot));
-    } catch (err) {
-      setSSTError("Failed to fetch SST data. Please try again.");
-      console.error("Error:", err);
-    } finally {
-      setSSTLoading(false);
-    }
-  };
-
-
-  return (
-    <div className="flex flex-col space-y-12">
-      {/* Rainfall Section */}
-      <div className="w-full">
-        <h3 className="text-xl font-semibold mb-4">Regional Rainfall</h3>
-        <div className="mb-4 flex gap-4 justify-center">
-          <Select value={rainfallYear} onValueChange={setRainfallYear}>
-            <SelectTrigger className="w-[200px]">
-              <SelectValue placeholder="Select Year" />
-            </SelectTrigger>
-            <SelectContent className="max-h-[200px] overflow-y-auto">
-              {yearOptions.map((y) => (
-                <SelectItem key={y} value={y.toString()}>{y}</SelectItem>
-              ))}
-            </SelectContent>
-          </Select>
-
-          <Select value={rainfallMonth} onValueChange={setRainfallMonth}>
-            <SelectTrigger className="w-[200px]">
-              <SelectValue placeholder="Select Month" />
-            </SelectTrigger>
-            <SelectContent>
-              {monthOptions.map((m) => (
-                <SelectItem key={m} value={m.toString()}>
-                  {new Date(2000, m - 1).toLocaleString('default', { month: 'long' })}
-                </SelectItem>
-              ))}
-            </SelectContent>
-          </Select>
-
-          <Button
-            onClick={fetchRainfallPlot}
-            disabled={rainfallLoading}
-            className="w-[200px] bg-sky-600 text-white hover:bg-sky-700"
-          >
-            {rainfallLoading ? "Loading..." : "Generate Rainfall Plot"}
-          </Button>
-        </div>
-
-        <div className="h-[600px] w-[800px] mx-auto">
-          <PlotDisplay
-            loading={rainfallLoading}
-            plot={rainfallPlot}
-            error={rainfallError}
-            type="rainfall"
-          />
-        </div>
-      </div>
-
-      {/* SST Section */}
-      <div className="w-full">
-        <h3 className="text-xl font-semibold mb-4">Sea Surface Temperature</h3>
-        <div className="mb-4 max-w-3xl mx-auto">
-          <div className="flex justify-center gap-16 mb-2">
-            <div>
-              <p className="font-medium mb-2">Start Date</p>
-              <div className="flex gap-2">
-                <Select value={sstStartYear} onValueChange={setSSTStartYear}>
-                  <SelectTrigger className="w-[120px]">
-                    <SelectValue placeholder="2020" />
-                  </SelectTrigger>
-                  <SelectContent className="max-h-[200px] overflow-y-auto">
-                    {yearOptions.map((y) => (
-                      <SelectItem key={y} value={y.toString()}>{y}</SelectItem>
-                    ))}
-                  </SelectContent>
-                </Select>
-
-                <Select value={sstStartMonth} onValueChange={setSSTStartMonth}>
-                  <SelectTrigger className="w-[120px]">
-                    <SelectValue placeholder="January" />
-                  </SelectTrigger>
-                  <SelectContent>
-                    {monthOptions.map((m) => (
-                      <SelectItem key={m} value={m.toString()}>
-                        {new Date(2000, m - 1).toLocaleString('default', { month: 'long' })}
-                      </SelectItem>
-                    ))}
-                  </SelectContent>
-                </Select>
-              </div>
-            </div>
-
-            <div>
-              <p className="font-medium mb-2">End Date</p>
-              <div className="flex gap-2">
-                <Select value={sstEndYear} onValueChange={setSSTEndYear}>
-                  <SelectTrigger className="w-[120px]">
-                    <SelectValue placeholder="2020" />
-                  </SelectTrigger>
-                  <SelectContent className="max-h-[200px] overflow-y-auto">
-                    {yearOptions.map((y) => (
-                      <SelectItem key={y} value={y.toString()}>{y}</SelectItem>
-                    ))}
-                  </SelectContent>
-                </Select>
-
-                <Select value={sstEndMonth} onValueChange={setSSTEndMonth}>
-                  <SelectTrigger className="w-[120px]">
-                    <SelectValue placeholder="December" />
-                  </SelectTrigger>
-                  <SelectContent>
-                    {monthOptions.map((m) => (
-                      <SelectItem key={m} value={m.toString()}>
-                        {new Date(2000, m - 1).toLocaleString('default', { month: 'long' })}
-                      </SelectItem>
-                    ))}
-                  </SelectContent>
-                </Select>
-              </div>
-            </div>
-          </div>
-
-          <Button
-            onClick={fetchSSTPlot}
-            disabled={sstLoading}
-            className="w-full bg-sky-600 text-white hover:bg-sky-700 mt-4"
-          >
-            {sstLoading ? "Loading..." : "Generate SST Plot"}
-          </Button>
-        </div>
-
-        <div className="h-[500px] w-full">
-          <PlotDisplay
-            loading={sstLoading}
-            plot={sstPlot}
-            error={sstError}
-            type="sst"
-          />
-        </div>
-      </div>
-
-    </div>
-  );
-};
-
-
 export function MonsoonMonitor() {
-  const [selectedAttribute, setSelectedAttribute] = useState("rainfall");
-  const [selectedChartType, setSelectedChartType] = useState("line");
+  const [selectedAttribute, setSelectedAttribute] = useState<"rainfall" | "sst" | "compare">("rainfall");
+  const [selectedChartType, setSelectedChartType] = useState<"line" | "bar" | "pie">("line");
   const [chartStartYear, setChartStartYear] = useState("1981");
   const [chartEndYear, setChartEndYear] = useState("2020");
   const [loading, setLoading] = useState(false);
-  const [plotData, setPlotData] = useState(null);
+  const [plotData, setPlotData] = useState<Figure | null>(null);
   const [error, setError] = useState("");
-  const [activeMapType, setActiveMapType] = useState("regional");
+  const [activeMapType, setActiveMapType] = useState<"regional" | "global">("regional");
   const [, setIsGeneratingReport] = useState(false);
   const [downloadStatus, setDownloadStatus] = useState('idle'); // new state for download status
 
@@ -627,7 +46,7 @@ export function MonsoonMonitor() {
 
   const yearOptions = Array.from({ length: 2024 - 1980 + 1 }, (_, i) => 1980 + i);
 
-  const capturePlot = async (elementId, title) => {
+  const capturePlot = async (elementId: string, title: string) => {
     const element = document.getElementById(elementId);
     if (!element) return null;
 
@@ -789,7 +208,7 @@ export function MonsoonMonitor() {
         endpoint = "/plot_precip_pie";
       }
 
-      const response = await fetch(`http://127.0.0.1:5000${endpoint}`, {
+      const response = await fetch(apiUrl(endpoint), {
         method: "POST",
         headers: {
           "Content-Type": "application/json",
@@ -824,7 +243,7 @@ export function MonsoonMonitor() {
               <CardTitle className="text-2xl">Monsoon Monitoring: Understanding India&apos;s Climate Patterns</CardTitle>
             </CardHeader>
             <CardContent className="p-6">
-              <Tabs value={selectedAttribute} onValueChange={setSelectedAttribute}>
+              <Tabs value={selectedAttribute} onValueChange={(value) => setSelectedAttribute(value as typeof selectedAttribute)}>
                 <TabsList className="bg-sky-100 mb-6">
                   <TabsTrigger value="rainfall" className="data-[state=active]:bg-sky-500 data-[state=active]:text-white text-lg py-2 px-4">
                     Rainfall
@@ -839,7 +258,7 @@ export function MonsoonMonitor() {
 
                 <TabsContent value="rainfall">
                   <div>
-                    <Tabs value={activeMapType} onValueChange={setActiveMapType}>
+                    <Tabs value={activeMapType} onValueChange={(value) => setActiveMapType(value as typeof activeMapType)}>
                       <TabsList className="bg-sky-100 mb-6">
 
                         <TabsTrigger
@@ -908,7 +327,7 @@ export function MonsoonMonitor() {
                 </div>
               </div>
 
-              <Tabs value={selectedChartType} onValueChange={setSelectedChartType}>
+              <Tabs value={selectedChartType} onValueChange={(value) => setSelectedChartType(value as typeof selectedChartType)}>
                 <TabsList className="bg-sky-100 mb-6">
                   <TabsTrigger value="line" className="data-[state=active]:bg-sky-500 data-[state=active]:text-white text-lg py-2 px-4">
                     ENSO Trend
@@ -935,7 +354,7 @@ export function MonsoonMonitor() {
                   <TabsContent value={selectedChartType}>
                     <ChartDisplay
                       chartType={selectedChartType}
-                      data={weatherData[selectedAttribute]}
+                      data={weatherData[selectedAttribute === "sst" ? "sst" : "rainfall"]}
                       plotData={plotData}
                       loading={loading}
                     />

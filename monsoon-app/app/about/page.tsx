@@ -1,7 +1,6 @@
 "use client";
 
 import Image from 'next/image';
-import Link from 'next/link';
 import dynamic from 'next/dynamic';
 import { motion } from 'framer-motion'; // Import for animations
 import image1 from '../images/satyabansir.jpg'
@@ -54,7 +53,7 @@ export default function About() {
             <h3 className="text-xl font-semibold mb-2">Did You Know?</h3>
             <ul className="list-disc list-inside">
               <li>El Niño events have caused droughts in some regions and floods in others.</li>
-              <li>La Niña's cooling effect can influence global temperature trends.</li>
+              <li>La Niña&apos;s cooling effect can influence global temperature trends.</li>
               <li>The Indian Ocean Dipole (IOD) significantly affects monsoons and crop yields.</li>
             </ul>
           </div>
